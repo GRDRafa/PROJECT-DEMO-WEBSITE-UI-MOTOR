@@ -1,0 +1,1451 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Dewa Samudera Kenza — personal cinematic night ride." />
+  <title>Dewa Samudera Kenza</title>
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       1. PENGATURAN WARNA & FONT (edit di sini)
+       ========================================================= */
+    :root {
+      --bg: #050505;
+      --ink: #f2f2f2;
+      --ink-soft: #a1a1a1;
+      --ink-dim: rgba(242, 242, 242, 0.55);
+      --line: rgba(242, 242, 242, 0.14);
+      --panel: rgba(5, 5, 5, 0.72);
+      --panel-strong: rgba(5, 5, 5, 0.86);
+
+      --font-display: "Cormorant Garamond", "Times New Roman", serif;
+      --font-ui: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+      /* Diisi otomatis oleh JavaScript dari CONFIG.photos */
+      --photo-1: none;
+      --photo-2: none;
+
+      --pad: clamp(16px, 4vw, 40px);
+    }
+
+    /* =========================================================
+       2. RESET
+       ========================================================= */
+    *,
+    *::before,
+    *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      position: fixed;
+      inset: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    button, input { font: inherit; }
+
+    button {
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 1px solid rgba(242, 242, 242, 0.7);
+      outline-offset: 3px;
+    }
+
+    ::selection { background: rgba(242, 242, 242, 0.2); }
+
+    /* =========================================================
+       3. SCREEN & LAPISAN FOTO
+       ========================================================= */
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+
+    .photo {
+      position: absolute;
+      inset: -6%;
+      z-index: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+      transition: opacity 1s ease;
+      will-change: opacity, transform;
+    }
+
+    .photo.is-active { opacity: 1; }
+
+    .photo__img {
+      position: absolute;
+      inset: 0;
+      background-position: center 58%;
+      background-repeat: no-repeat;
+      background-size: cover;
+      filter: saturate(0.86) contrast(1.05) brightness(0.76);
+      animation: kenburns 26s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    .photo--1 .photo__img {
+      background-image: var(--photo-1), linear-gradient(180deg, #0a0a0a, #050505);
+    }
+    .photo--2 .photo__img {
+      background-image: var(--photo-2), linear-gradient(180deg, #0a0a0a, #050505);
+    }
+
+    @keyframes kenburns {
+      from { transform: scale(1.06) translate3d(0, 0, 0); }
+      to   { transform: scale(1.15) translate3d(-1.2%, -1.6%, 0); }
+    }
+
+    /* Hint jika foto belum ada */
+    .photo.is-missing::after {
+      content: "Letakkan foto di:\A" attr(data-hint);
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: rgba(242, 242, 242, 0.42);
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      line-height: 1.8;
+      text-align: center;
+      text-transform: uppercase;
+      white-space: pre-wrap;
+    }
+
+    /* =========================================================
+       4. VIGNETTE, GRAIN, FRAME
+       ========================================================= */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(5,5,5,0.74) 0%, rgba(5,5,5,0.16) 26%, rgba(5,5,5,0.16) 58%, rgba(5,5,5,0.88) 100%),
+        linear-gradient(90deg, rgba(5,5,5,0.55) 0%, transparent 38%, transparent 62%, rgba(5,5,5,0.55) 100%);
+    }
+
+    .grain {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      opacity: 0.06;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+
+    /* Sudut frame ala layar / viewfinder */
+    .frame {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .frame span {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border: 1px solid rgba(242, 242, 242, 0.34);
+    }
+    .frame .tl { top: calc(var(--pad) - 7px + env(safe-area-inset-top, 0px)); left: calc(var(--pad) - 7px); border-right: 0; border-bottom: 0; }
+    .frame .tr { top: calc(var(--pad) - 7px + env(safe-area-inset-top, 0px)); right: calc(var(--pad) - 7px); border-left: 0; border-bottom: 0; }
+    .frame .bl { bottom: calc(var(--pad) - 7px + env(safe-area-inset-bottom, 0px)); left: calc(var(--pad) - 7px); border-right: 0; border-top: 0; }
+    .frame .br { bottom: calc(var(--pad) - 7px + env(safe-area-inset-bottom, 0px)); right: calc(var(--pad) - 7px); border-left: 0; border-top: 0; }
+
+    .frame::before,
+    .frame::after {
+      content: "";
+      position: absolute;
+      width: clamp(90px, 16vw, 180px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(242, 242, 242, 0.24), transparent);
+      opacity: 0.55;
+    }
+
+    .frame::before { top: 22%; right: 5%; transform: rotate(-8deg); }
+    .frame::after { bottom: 18%; left: 4%; transform: rotate(7deg); }
+
+    /* =========================================================
+       5. GRID UI UTAMA
+       ========================================================= */
+    .ui {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 10px;
+      width: 100%;
+      height: 100%;
+      padding:
+        calc(var(--pad) + env(safe-area-inset-top, 0px))
+        var(--pad)
+        calc(var(--pad) + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* =========================================================
+       6. STATUS BAR (ala layar)
+       ========================================================= */
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--ink-soft);
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .statusbar__left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e6e6e6;
+      box-shadow: 0 0 0 0 rgba(242, 242, 242, 0.5);
+      animation: pulse 2.4s ease-out infinite;
+    }
+
+    @keyframes pulse {
+      0%   { box-shadow: 0 0 0 0 rgba(242, 242, 242, 0.45); }
+      70%  { box-shadow: 0 0 0 7px rgba(242, 242, 242, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(242, 242, 242, 0); }
+    }
+
+    /* =========================================================
+       7. TAB BABAK
+       ========================================================= */
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.8s ease 0.1s, transform 0.8s ease 0.1s;
+    }
+
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 12px;
+      color: var(--ink-soft);
+      font-size: 0.6rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .tab__num {
+      color: var(--ink-dim);
+      font-variant-numeric: tabular-nums;
+      transition: color 0.3s ease;
+    }
+
+    .tab:hover { color: var(--ink); }
+
+    .tab.is-active {
+      color: var(--ink);
+      background: rgba(242, 242, 242, 0.05);
+      border-color: var(--line);
+    }
+
+    .tab.is-active .tab__num { color: var(--ink); }
+
+    /* =========================================================
+       8. STAGE & SLIDE
+       ========================================================= */
+    .stage {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.03);
+      transition:
+        opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.95s cubic-bezier(0.4, 0, 0.2, 1),
+        visibility 0.75s;
+    }
+
+    .slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: none;
+    }
+
+    .slide__inner {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      width: 100%;
+      min-height: 0;
+      padding: 6px 0;
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.58rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.8s ease 0.15s, transform 0.8s ease 0.15s;
+    }
+
+    .slide.is-active .eyebrow { opacity: 1; transform: none; }
+
+    /* Judul besar */
+    .title {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, min(13vw, 15vh), 9rem);
+      font-weight: 600;
+      line-height: 0.84;
+      letter-spacing: -0.03em;
+      text-shadow: 0 2px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .title .line {
+      display: block;
+      white-space: nowrap;
+    }
+    .title .line--indent { padding-left: clamp(0.8rem, 7vw, 6rem); }
+    .title .line--right { text-align: right; }
+
+    .title--two {
+      font-size: clamp(2.6rem, min(15vw, 17vh), 10rem);
+      letter-spacing: -0.05em;
+    }
+    .title--two .line { text-align: right; }
+
+    /* Reveal huruf */
+    .char {
+      display: inline-block;
+      opacity: 0;
+      filter: blur(9px);
+      transform: translateY(0.45em);
+      transition:
+        opacity 0.85s ease,
+        transform 0.95s cubic-bezier(0.2, 0.7, 0.2, 1),
+        filter 0.95s ease;
+      transition-delay: calc(var(--i) * 36ms);
+    }
+
+    .slide.is-active .char {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+
+    /* Intro slide 1 */
+    .slide__bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .intro {
+      max-width: 360px;
+      margin: 0;
+      padding-left: 12px;
+      color: var(--ink-soft);
+      font-size: clamp(0.78rem, 1vw, 0.9rem);
+      line-height: 1.8;
+      border-left: 1px solid var(--line);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.9s ease 0.45s, transform 0.9s ease 0.45s;
+    }
+
+    .slide.is-active .intro { opacity: 1; transform: none; }
+
+    /* Slide 2: memory */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: clamp(1rem, 3vw, 3rem);
+      align-items: center;
+    }
+
+    .memory {
+      max-width: 24ch;
+      margin: 0;
+      color: rgba(242, 242, 242, 0.72);
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 2.4vw, 2rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.9s ease 0.35s, transform 0.9s ease 0.35s;
+    }
+
+    .memory em {
+      display: block;
+      margin-top: 0.45em;
+      color: rgba(242, 242, 242, 0.92);
+      font-style: normal;
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.09);
+    }
+
+    .slide.is-active .memory { opacity: 1; transform: none; }
+
+    /* Footer slide */
+    .slide__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.9s ease 0.55s, transform 0.9s ease 0.55s;
+    }
+
+    .slide.is-active .slide__foot { opacity: 1; transform: none; }
+
+    .caption {
+      margin: 0;
+      max-width: 62%;
+      color: var(--ink-dim);
+      font-size: 0.56rem;
+      letter-spacing: 0.16em;
+      line-height: 1.7;
+      text-transform: uppercase;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 4px;
+      color: var(--ink);
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(242, 242, 242, 0.34);
+      transition: opacity 0.25s ease, border-color 0.25s ease;
+    }
+    .cta:hover { opacity: 0.7; border-color: rgba(242, 242, 242, 0.85); }
+    .cta span { font-size: 0.85rem; line-height: 1; }
+
+    /* =========================================================
+       9. DOCK MUSIK (touchscreen dock)
+       ========================================================= */
+    .dock {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.9s ease 0.25s, transform 0.9s ease 0.25s, border-color 0.3s ease;
+    }
+
+    .dock.is-playing { border-color: rgba(242, 242, 242, 0.24); }
+    .dock.is-loading .play { opacity: 0.5; }
+
+    /* Vinyl */
+    .vinyl {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, #0a0a0a 0 8%, #d8d8d8 8.5% 14%, #111 14.5% 15%, transparent 15.5%),
+        repeating-radial-gradient(circle at 50% 50%, #0c0c0c 0 2px, #171717 2px 3px, #080808 3px 5px);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 12px 30px rgba(0, 0, 0, 0.5);
+      animation: vinyl-spin 8s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .dock.is-playing .vinyl { animation-play-state: running; }
+
+    .vinyl::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 20deg,
+        transparent 0deg,
+        rgba(255, 255, 255, 0.08) 34deg,
+        transparent 80deg,
+        rgba(255, 255, 255, 0.04) 190deg,
+        transparent 250deg
+      );
+      pointer-events: none;
+    }
+
+    .vinyl__label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      overflow: hidden;
+      color: #111;
+      font-size: 0.36rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      background: #e7e7e7;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    @keyframes vinyl-spin { to { transform: rotate(360deg); } }
+
+    .dock__body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .dock__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .dock__meta { min-width: 0; }
+
+    .dock__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 4px;
+      color: var(--ink-soft);
+      font-size: 0.52rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    /* Equalizer kecil */
+    .eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 9px;
+    }
+    .eq i {
+      width: 2px;
+      height: 40%;
+      background: var(--ink-soft);
+      animation: eq 1s ease-in-out infinite;
+    }
+    .eq i:nth-child(2) { animation-delay: 0.2s; }
+    .eq i:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes eq {
+      0%, 100% { height: 25%; }
+      50% { height: 100%; }
+    }
+
+    .dock:not(.is-playing) .eq i {
+      animation-play-state: paused;
+      height: 30%;
+    }
+
+    .dock__title {
+      margin: 0;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 2vw, 1.4rem);
+      font-weight: 500;
+      line-height: 1.05;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dock__artist {
+      margin: 2px 0 0;
+      color: var(--ink-soft);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* Tombol play */
+    .play {
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(242, 242, 242, 0.3);
+      transition: background 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+    }
+    .play:hover {
+      background: rgba(242, 242, 242, 0.08);
+      border-color: rgba(242, 242, 242, 0.65);
+    }
+    .play svg { width: 18px; height: 18px; fill: currentColor; }
+    .play .icon-pause { display: none; }
+    .dock.is-playing .play .icon-play { display: none; }
+    .dock.is-playing .play .icon-pause { display: block; }
+
+    /* Progress */
+    .dock__progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-dim);
+      font-size: 0.56rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      height: 3px;
+      accent-color: #d9d9d9;
+      cursor: pointer;
+    }
+
+    #seek { flex: 1; min-width: 0; }
+
+    .dock__status {
+      margin: 0;
+      min-height: 1em;
+      overflow: hidden;
+      color: var(--ink-dim);
+      font-size: 0.54rem;
+      letter-spacing: 0.04em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Lirik typewriter */
+    .dock__lyrics {
+      min-height: 2.6em;
+      max-height: 5.2em;
+      overflow: hidden;
+      color: rgba(242, 242, 242, 0.68);
+      font-size: 0.72rem;
+      line-height: 1.6;
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.08);
+      white-space: pre-wrap;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 1px;
+      height: 1em;
+      margin-left: 2px;
+      vertical-align: -0.12em;
+      background: rgba(242, 242, 242, 0.6);
+      animation: cursor-blink 1.2s steps(1) infinite;
+    }
+
+    @keyframes cursor-blink { 50% { opacity: 0; } }
+
+    .watermark {
+      position: absolute;
+      right: calc(var(--pad) + env(safe-area-inset-right, 0px));
+      bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+      z-index: 12;
+      margin: 0;
+      color: rgba(242, 242, 242, 0.28);
+      font-size: 0.48rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      pointer-events: none;
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       10. RIPPLE SENTUHAN (efek touchscreen)
+       ========================================================= */
+    .ripple {
+      position: fixed;
+      z-index: 60;
+      width: 12px;
+      height: 12px;
+      margin: -6px 0 0 -6px;
+      border: 1px solid rgba(242, 242, 242, 0.55);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: ripple 0.6s ease-out forwards;
+    }
+
+    @keyframes ripple {
+      to { transform: scale(7); opacity: 0; }
+    }
+
+    /* =========================================================
+       11. ENTRANCE SAAT HALAMAN SIAP
+       ========================================================= */
+    .screen.is-ready .statusbar,
+    .screen.is-ready .tabs { opacity: 1; transform: none; }
+    .screen.is-ready .dock { opacity: 1; transform: none; }
+
+    /* =========================================================
+       12. RESPONSIVE (Android / iPhone / Windows)
+       ========================================================= */
+    @media (max-width: 760px) {
+      .ui { gap: 8px; }
+      .photo--1 .photo__img { background-position: center 58%; }
+      .photo--2 .photo__img { background-position: center 48%; }
+
+      .statusbar { font-size: 0.52rem; }
+      .tabs { gap: 2px; }
+      .tab {
+        min-height: 38px;
+        padding: 0 9px;
+        font-size: 0.54rem;
+        letter-spacing: 0.12em;
+      }
+
+      .title { font-size: clamp(2.1rem, 14vw, 5rem); }
+      .title .line--indent { padding-left: 0.35rem; }
+      .title .line--right { text-align: left; }
+
+      .title--two { font-size: clamp(2.4rem, 15vw, 5.5rem); }
+      .title--two .line { text-align: left; }
+
+      .memory-grid {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+        align-content: center;
+      }
+
+      .memory { max-width: 28ch; font-size: clamp(1.1rem, 4.6vw, 1.6rem); }
+
+      .intro { max-width: 100%; font-size: 0.78rem; }
+
+      .caption { max-width: 58%; font-size: 0.5rem; }
+
+      .dock {
+        grid-template-columns: 60px minmax(0, 1fr);
+        gap: 10px;
+        padding: 10px 12px 10px 10px;
+      }
+
+      .vinyl { width: 60px; height: 60px; }
+      .vinyl__label { width: 22px; height: 22px; font-size: 0.28rem; }
+
+      .dock__title { font-size: 1rem; }
+      .dock__artist { font-size: 0.54rem; }
+      .play { width: 40px; height: 40px; }
+      .dock__lyrics { font-size: 0.66rem; }
+      .dock__status { font-size: 0.5rem; }
+    }
+
+    @media (orientation: landscape) {
+      .photo--1 .photo__img { background-position: 62% center; }
+      .photo--2 .photo__img { background-position: center 52%; }
+    }
+
+    @media (max-width: 380px) {
+      .dock { grid-template-columns: 52px minmax(0, 1fr); }
+      .vinyl { width: 52px; height: 52px; }
+      .dock__lyrics { font-size: 0.62rem; }
+      .tab__label { display: none; } /* hemat ruang di layar sempit */
+      .watermark { font-size: 0.42rem; letter-spacing: 0.12em; }
+    }
+
+    @media (min-width: 1400px) {
+      .ui { max-width: 1400px; margin: 0 auto; }
+    }
+
+    /* =========================================================
+       13. REDUCED MOTION
+       ========================================================= */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+      .vinyl { animation: none !important; }
+      .char { opacity: 1 !important; filter: none !important; transform: none !important; }
+      .cursor { animation: none !important; }
+      .photo__img { animation: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="screen" id="screen">
+
+    <!-- =====================================================
+         FOTO BACKGROUND (diisi otomatis dari CONFIG di bawah)
+         ===================================================== -->
+    <div class="photo photo--1 is-active" data-hint="assets/images/slide-01.png">
+      <div class="photo__img"></div>
+    </div>
+    <div class="photo photo--2" data-hint="assets/images/slide-02.jpg">
+      <div class="photo__img"></div>
+    </div>
+
+    <!-- Overlay gelap & grain -->
+    <div class="vignette"></div>
+    <div class="grain"></div>
+
+    <!-- Sudut frame ala display -->
+    <div class="frame" aria-hidden="true">
+      <span class="tl"></span><span class="tr"></span>
+      <span class="bl"></span><span class="br"></span>
+    </div>
+    <p class="watermark">Create By StudioArtikelReka</p>
+
+    <!-- =====================================================
+         UI UTAMA
+         ===================================================== -->
+    <div class="ui">
+
+      <!-- STATUS BAR -->
+      <header class="statusbar">
+        <div class="statusbar__left">
+          <span class="live-dot" aria-hidden="true"></span>
+          <!-- EDIT DI SINI: nama di status bar -->
+          <span>Dewa Samudera Kenza</span>
+        </div>
+        <span id="clock">22:41</span>
+      </header>
+
+      <!-- TAB BABAK -->
+      <nav class="tabs" aria-label="Babak">
+        <!-- EDIT DI SINI: label babak -->
+        <button class="tab is-active" type="button" data-goto="0">
+          <span class="tab__num">01</span>
+          <span class="tab__label">Identity</span>
+        </button>
+        <button class="tab" type="button" data-goto="1">
+          <span class="tab__num">02</span>
+          <span class="tab__label">Question</span>
+        </button>
+      </nav>
+
+      <!-- STAGE: DUA SLIDE -->
+      <main class="stage">
+
+        <!-- ================= SLIDE 1 ================= -->
+        <section class="slide slide--1 is-active" data-slide="0" aria-label="Babak pertama">
+          <div class="slide__inner">
+            <p class="eyebrow">Personal Archive — Chapter 01</p>
+
+            <!-- EDIT DI SINI: NAMA BESAR -->
+            <h1 class="title" aria-label="Dewa Samudera Kenza">
+              <span class="line" data-split>DEWA</span>
+              <span class="line line--indent" data-split>SAMUDERA</span>
+              <span class="line line--right" data-split>KENZA</span>
+            </h1>
+
+            <div class="slide__bottom">
+              <!-- EDIT DI SINI: teks intro -->
+              <p class="intro">
+                Malam, jalan, dan hal-hal yang tidak sempat diucapkan.
+                Ini arsip kecil tentang perjalanan, rasa, dan nama yang tetap tinggal.
+              </p>
+
+              <div class="slide__foot">
+                <p class="caption">Night ride / Identity</p>
+                <button class="cta" type="button" data-next>
+                  Lanjut <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SLIDE 2 ================= -->
+        <section class="slide slide--2" data-slide="1" aria-label="Babak kedua">
+          <div class="slide__inner">
+            <p class="eyebrow">Personal Archive — Chapter 02</p>
+
+            <div class="memory-grid">
+              <!-- EDIT DI SINI: kutipan memory -->
+              <p class="memory">
+                Malam jalan itu menjadi<em>“Tuhan, jika aku tidak pantas dicintai, tolong jangan membuatku mencintai seseorang”</em>
+              </p>
+
+              <!-- EDIT DI SINI: judul babak 2 -->
+              <h2 class="title title--two" aria-label="Question">
+                <span class="line" data-split>QUESTION</span>
+              </h2>
+            </div>
+
+            <div class="slide__foot">
+              <p class="caption">Memory / What remains after the road goes quiet</p>
+              <button class="cta" type="button" data-prev>
+                <span aria-hidden="true">←</span> Kembali
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ================= DOCK MUSIK ================= -->
+      <aside class="dock" id="dock" aria-label="Pemutar musik">
+        <div class="vinyl" aria-hidden="true">
+          <span class="vinyl__label" id="vinylLabel">NIKI</span>
+        </div>
+
+        <div class="dock__body">
+          <div class="dock__head">
+            <div class="dock__meta">
+              <p class="dock__eyebrow">
+                Now Playing
+                <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+              </p>
+              <h2 class="dock__title" id="songTitle">Take a Chance With Me</h2>
+              <p class="dock__artist" id="songArtist">NIKI</p>
+            </div>
+
+            <button class="play" id="playBtn" type="button" aria-label="Play">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="dock__progress">
+            <span id="timeNow">0:00</span>
+            <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posisi lagu" />
+            <span id="timeEnd">0:00</span>
+          </div>
+
+          <p class="dock__status" id="status">Tekan play untuk memutar</p>
+
+          <div class="dock__lyrics" aria-live="polite">
+            <span id="lyricText"></span><span class="cursor" aria-hidden="true"></span>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- Audio lokal -->
+  <audio id="audio" preload="metadata"></audio>
+
+  <!-- =========================================================
+       SCRIPT
+       ========================================================= -->
+  <script>
+    /* ===========================================================
+       ★★★  EDIT PENGATURAN DI SINI  ★★★
+       =========================================================== */
+    const CONFIG = {
+      /* ---- FOTO (path relatif terhadap index.html) ---- */
+      photos: {
+        slide1: "assets/images/slide-01.png", // foto utama / motor
+        slide2: "assets/images/slide-02.jpg"  // foto kedua / rider
+      },
+
+      /* ---- LAGU ---- */
+      song: {
+        title: "Take a Chance With Me",
+        artist: "NIKI",
+        src: "assets/music/song.mp3", // file audio lokal
+        volume: 0.8
+      },
+
+      /* ---- LIRIK Sinkron ----
+         Sinkronisasi dari subtitle:
+         ssstik.io_1798398774229_eng.txt */
+      lyrics: [
+        { time: 0.220, text: "[instrumental music] Oh, why can't we for once say what we want, say what we feel?" },
+        { time: 10.840, text: "Oh, why can't you for once disregard the world and run to what you know is real?" },
+        { time: 21.360, text: "Why can't we for once say what we want, say what we feel?" },
+        { time: 31.240, text: "Oh, why can't you for once disregard the world and run to what you know is real? Take a chance with me. Take a chance with me. [instrumental music]" }
+      ],
+
+      /* ---- KECEPATAN TYPEWRITER ---- */
+      typeSpeed: 14,   // ms per huruf — kecepatan teks lebih cepat
+      linePause: 1600  // jeda antar baris (ms)
+    };
+
+    /* ===========================================================
+       SELESAI BAGIAN EDIT — di bawah ini mesin website
+       =========================================================== */
+
+    const screenEl  = document.getElementById("screen");
+    const photos    = [...document.querySelectorAll(".photo")];
+    const slides    = [...document.querySelectorAll(".slide")];
+    const tabs      = [...document.querySelectorAll(".tab")];
+
+    const dock      = document.getElementById("dock");
+    const playBtn   = document.getElementById("playBtn");
+    const seek      = document.getElementById("seek");
+    const timeNow   = document.getElementById("timeNow");
+    const timeEnd   = document.getElementById("timeEnd");
+    const statusEl  = document.getElementById("status");
+    const lyricText = document.getElementById("lyricText");
+
+    const songTitleEl  = document.getElementById("songTitle");
+    const songArtistEl = document.getElementById("songArtist");
+    const vinylLabel   = document.getElementById("vinylLabel");
+    const clockEl      = document.getElementById("clock");
+
+    const audio = document.getElementById("audio");
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let currentSlide = 0;
+
+    /* ===========================================================
+       1. TERAPKAN FOTO DARI CONFIG KE CSS
+       =========================================================== */
+    function applyPhotos() {
+      const root = document.documentElement;
+      root.style.setProperty("--photo-1", `url("${CONFIG.photos.slide1}")`);
+      root.style.setProperty("--photo-2", `url("${CONFIG.photos.slide2}")`);
+
+      // Cek apakah gambar ada; kalau tidak, tampilkan hint
+      photos.forEach((photoEl, i) => {
+        const url = i === 0 ? CONFIG.photos.slide1 : CONFIG.photos.slide2;
+        const test = new Image();
+        test.onload  = () => photoEl.classList.remove("is-missing");
+        test.onerror = () => photoEl.classList.add("is-missing");
+        test.src = url;
+      });
+    }
+
+    /* ===========================================================
+       2. PECAH JUDUL MENJADI HURUF UNTUK ANIMASI
+       =========================================================== */
+    function splitLines() {
+      document.querySelectorAll("[data-split]").forEach((line) => {
+        const text = line.textContent.trim();
+        line.textContent = "";
+
+        [...text].forEach((char, i) => {
+          const span = document.createElement("span");
+          span.className = "char";
+          span.style.setProperty("--i", i);
+          span.setAttribute("aria-hidden", "true");
+          span.textContent = char === " " ? "\u00A0" : char;
+          line.appendChild(span);
+        });
+      });
+    }
+
+    /* ===========================================================
+       3. NAVIGASI SLIDE
+       =========================================================== */
+    function updateNav() {
+      tabs.forEach((tab) => {
+        const isActive = Number(tab.dataset.goto) === currentSlide;
+        tab.classList.toggle("is-active", isActive);
+        if (isActive) tab.setAttribute("aria-current", "true");
+        else tab.removeAttribute("aria-current");
+      });
+    }
+
+    function goToSlide(index) {
+      const nextIndex = (index + slides.length) % slides.length;
+      if (nextIndex === currentSlide) return;
+
+      slides[currentSlide].classList.remove("is-active");
+      photos[currentSlide].classList.remove("is-active");
+
+      currentSlide = nextIndex;
+
+      slides[currentSlide].classList.add("is-active");
+      photos[currentSlide].classList.add("is-active");
+
+      updateNav();
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => goToSlide(Number(tab.dataset.goto)));
+    });
+
+    document.querySelectorAll("[data-next]").forEach((btn) => {
+      btn.addEventListener("click", () => goToSlide(currentSlide + 1));
+    });
+
+    document.querySelectorAll("[data-prev]").forEach((btn) => {
+      btn.addEventListener("click", () => goToSlide(currentSlide - 1));
+    });
+
+    /* Keyboard (Windows / laptop) */
+    window.addEventListener("keydown", (event) => {
+      if (event.target.closest("input, textarea")) return;
+
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        event.preventDefault();
+        goToSlide(currentSlide + 1);
+      }
+      if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        event.preventDefault();
+        goToSlide(currentSlide - 1);
+      }
+    });
+
+    /* Swipe (Android / iPhone) */
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let trackingTouch = false;
+
+    screenEl.addEventListener("touchstart", (event) => {
+      if (event.target.closest(".dock, button, input, a")) return;
+      const touch = event.changedTouches[0];
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+      trackingTouch = true;
+    }, { passive: true });
+
+    screenEl.addEventListener("touchend", (event) => {
+      if (!trackingTouch) return;
+      trackingTouch = false;
+
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - touchStartX;
+      const dy = touch.clientY - touchStartY;
+
+      const isHorizontal = Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4;
+      if (!isHorizontal) return;
+
+      if (dx < 0) goToSlide(currentSlide + 1);
+      else goToSlide(currentSlide - 1);
+    }, { passive: true });
+
+    /* ===========================================================
+       4. PARALLAX RINGAN
+       =========================================================== */
+    let rafPending = false;
+    let pointerX = 0;
+    let pointerY = 0;
+
+    function applyParallax() {
+      rafPending = false;
+      const activePhoto = photos[currentSlide];
+      if (!activePhoto) return;
+
+      const mx = (pointerX / window.innerWidth  - 0.5) * -14;
+      const my = (pointerY / window.innerHeight - 0.5) * -10;
+
+      activePhoto.style.setProperty("--mx", `${mx}px`);
+      activePhoto.style.setProperty("--my", `${my}px`);
+    }
+
+    screenEl.addEventListener("pointermove", (event) => {
+      if (reducedMotion) return;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(applyParallax);
+      }
+    });
+
+    /* ===========================================================
+       5. RIPPLE SENTUHAN
+       =========================================================== */
+    screenEl.addEventListener("pointerdown", (event) => {
+      if (reducedMotion) return;
+
+      const ripple = document.createElement("span");
+      ripple.className = "ripple";
+      ripple.style.left = `${event.clientX}px`;
+      ripple.style.top  = `${event.clientY}px`;
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 620);
+    });
+
+    /* ===========================================================
+       6. JAM STATUS BAR
+       =========================================================== */
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      clockEl.textContent = `${hh}:${mm}`;
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    /* ===========================================================
+       7. AUDIO PLAYER
+       =========================================================== */
+    audio.src = CONFIG.song.src;
+    audio.volume = CONFIG.song.volume;
+
+    songTitleEl.textContent  = CONFIG.song.title;
+    songArtistEl.textContent = CONFIG.song.artist;
+    vinylLabel.textContent   = CONFIG.song.artist;
+
+    function formatTime(value) {
+      if (!Number.isFinite(value)) return "0:00";
+      const m = Math.floor(value / 60);
+      const s = Math.floor(value % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function setPlaying(isPlaying) {
+      dock.classList.toggle("is-playing", isPlaying);
+      playBtn.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
+    }
+
+    function setLoading(isLoading) {
+      dock.classList.toggle("is-loading", isLoading);
+      playBtn.setAttribute("aria-busy", String(isLoading));
+      if (isLoading) statusEl.textContent = "Memuat audio...";
+    }
+
+    async function togglePlay() {
+      if (!audio.paused) {
+        audio.pause();
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        await audio.play();
+        statusEl.textContent = "Memutar";
+      } catch (err) {
+        setLoading(false);
+        setPlaying(false);
+        statusEl.textContent = `Audio belum tersedia — letakkan di ${CONFIG.song.src}`;
+      }
+    }
+
+    playBtn.addEventListener("click", togglePlay);
+
+    audio.addEventListener("loadedmetadata", () => {
+      seek.disabled = false;
+      timeEnd.textContent = formatTime(audio.duration);
+      statusEl.textContent = "Siap diputar";
+    });
+
+    audio.addEventListener("play", () => {
+      setPlaying(true);
+      statusEl.textContent = "Memutar";
+      syncLyrics(true);
+      startTyping();
+    });
+
+    audio.addEventListener("pause", () => {
+      setPlaying(false);
+      statusEl.textContent = "Dijeda";
+      stopTyping();
+    });
+
+    audio.addEventListener("playing", () => {
+      setLoading(false);
+      setPlaying(true);
+    });
+
+    audio.addEventListener("waiting", () => setLoading(true));
+
+    audio.addEventListener("ended", () => {
+      setPlaying(false);
+      statusEl.textContent = "Selesai";
+      resetLyrics();
+    });
+
+    audio.addEventListener("error", () => {
+      setLoading(false);
+      setPlaying(false);
+      statusEl.textContent = `Audio tidak ditemukan — letakkan file di ${CONFIG.song.src}`;
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      timeNow.textContent = formatTime(audio.currentTime);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        seek.value = Math.round((audio.currentTime / audio.duration) * 1000);
+      }
+    });
+
+    seek.addEventListener("input", () => {
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      audio.currentTime = (Number(seek.value) / 1000) * audio.duration;
+    });
+
+    /* ===========================================================
+       8. TYPEWRITER LIRIK
+       =========================================================== */
+    let lineIndex = -1;
+    let charIndex = 0;
+    let typeTimer = null;
+    let typingRunning = false;
+
+    function resetLyrics() {
+      clearTimeout(typeTimer);
+      lineIndex = -1;
+      charIndex = 0;
+      lyricText.textContent = "";
+    }
+
+    function typeStep() {
+      if (!typingRunning || lineIndex < 0) return;
+
+      const line = CONFIG.lyrics[lineIndex]?.text ?? "";
+
+      if (charIndex <= line.length) {
+        lyricText.textContent = line.slice(0, charIndex);
+        charIndex++;
+        typeTimer = setTimeout(typeStep, CONFIG.typeSpeed);
+      }
+    }
+
+    function startTyping() {
+      if (typingRunning || reducedMotion) return;
+      typingRunning = true;
+      typeStep();
+    }
+
+    function stopTyping() {
+      typingRunning = false;
+      clearTimeout(typeTimer);
+    }
+
+    function syncLyrics(force = false) {
+      if (!CONFIG.lyrics.length) return;
+
+      let nextIndex = 0;
+      const time = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      for (let i = 0; i < CONFIG.lyrics.length; i++) {
+        if (time >= CONFIG.lyrics[i].time) nextIndex = i;
+        else break;
+      }
+
+      if (force || nextIndex !== lineIndex) {
+        clearTimeout(typeTimer);
+        lineIndex = nextIndex;
+        charIndex = 0;
+        lyricText.textContent = "";
+
+        if (reducedMotion) {
+          lyricText.textContent = CONFIG.lyrics[lineIndex].text;
+          return;
+        }
+        if (!typingRunning && !audio.paused) startTyping();
+        else typeStep();
+      }
+    }
+
+    audio.addEventListener("timeupdate", () => syncLyrics());
+    audio.addEventListener("seeked", () => syncLyrics(true));
+
+    function initLyrics() {
+      if (reducedMotion) {
+        lyricText.textContent = CONFIG.lyrics[0]?.text ?? "";
+        return;
+      }
+      syncLyrics(true);
+    }
+
+    // Hemat CPU saat tab tidak terlihat
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopTyping();
+      else if (!audio.paused) {
+        syncLyrics(true);
+        startTyping();
+      }
+    });
+
+    /* ===========================================================
+       9. INIT
+       =========================================================== */
+    function init() {
+      applyPhotos();
+      splitLines();
+      updateNav();
+      initLyrics();
+
+      // Trigger entrance
+      requestAnimationFrame(() => {
+        screenEl.classList.add("is-ready");
+      });
+
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
